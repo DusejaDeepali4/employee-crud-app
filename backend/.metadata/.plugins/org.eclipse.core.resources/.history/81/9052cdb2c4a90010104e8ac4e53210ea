@@ -1,0 +1,50 @@
+package com.employee.service;
+import java.util.List;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.employee.dao.EmployeeDao;
+import com.employee.dto.EmployeeDTO;
+import com.employee.poojo.Employee;
+@Service
+@Transactional
+public class EmployeeServiceImpl implements EmployeeService{
+
+	@Autowired
+	private EmployeeDao edao;
+	@Autowired
+	private ModelMapper mapper;
+	
+	@Override
+	public List<Employee> getallemployee() {
+		// TODO Auto-generated method stub
+		return edao.findAll();
+	}
+
+	@Override
+	public Employee getEmployeeById(Long id) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public String insertEmp(EmployeeDTO e) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public String updateEmp(EmployeeDTO e, Long eid) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public String deleteemployee(Long id) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+}
