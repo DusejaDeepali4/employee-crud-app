@@ -1,64 +1,90 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { Link, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Link } from "react-router-dom";
 
 export default function Home() {
+  const [employees, setEmployees] = useState([]);
 
-    const [emp, setEmp] = useState([]);
+  useEffect(() => {
+    loadEmployees();
+  }, []);
 
-    const { empId } = useParams()
-
-    useEffect(() => {
-        loadEmp();
-    }, []);
-
-    const loadEmp = async () => {
-        const result = await axios.get("http://localhost:8080/employee/allemployee");
-        setEmp(result.data);
-    };
-
-    const deleteUser = async (empId) => {
-        await axios.delete(`http://localhost:8080/employee/${empId}}`)
-        loadEmp()
+  // ✅ Fetch all employees
+  const loadEmployees = async () => {
+    try {
+      const result = await axios.get("http://localhost:8080/employee/allemployee");
+      setEmployees(result.data);
+    } catch (error) {
+      console.error("Error fetching employees:", error);
     }
+  };
 
-    return (
-        <div className='container'>
-            <div className='py-4'>
-                <table className=" table border shadow">
-                    <thead>
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col"> Name</th>
-                            <th scope="col">Department</th>
-                            <th scope="col">Email</th>
-                            <th scope="col">Salary</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {emp.map((e, index) => (
-                            // Explicitly return JSX inside the map
-                            <tr key={index}>
-                                <th scope="row">{index + 1}</th>
-                                <td>{e.ename}</td>
-                                <td>{e.dd}</td>
-                                <td>{e.ee}</td>
-                                <td>{e.sal}</td>
-                                <td>
-                                    <Link className='btn btn-primary mx-2' to={`/employee/getemployee/${emp.empId}`}>View</Link>
+  // ✅ Delete employee by ID
+  const deleteEmployee = async (eid) => {
+    if (!window.confirm("Are you sure you want to delete this employee?")) return;
 
-                                    <Link className='btn btn-outline-primary mx-2'
-                                        to={`/updatemployee/${emp.empId}`}
-                                    >Edit</Link>
-                                    <button className='btn btn-danger mx-2'
-                                        onClick={() => deleteUser(emp.empId)}
-                                    >Delete</button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    );
+    try {
+      await axios.delete(`http://localhost:8080/employee/deletemployee/${eid}`);
+      alert("Employee deleted successfully!");
+      loadEmployees(); // refresh list
+    } catch (error) {
+      console.error("Error deleting employee:", error);
+      alert("Failed to delete employee. Please check backend logs.");
+    }
+  };
+
+  return (
+    <div className="container py-4">
+      <h2 className="text-center mb-4">Employee List</h2>
+
+      <table className="table table-bordered table-striped shadow text-center">
+        <thead className="table-primary">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Email</th>
+            <th>Salary</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {employees.length > 0 ? (
+            employees.map((emp, index) => (
+              <tr key={emp.eid}>
+                <td>{index + 1}</td>
+                <td>{emp.ename}</td>
+                <td>{emp.dd}</td>
+                <td>{emp.ee}</td>
+                <td>{emp.sal}</td>
+                <td>
+                  <Link className="btn btn-primary mx-2" to={`/viewUser/${emp.eid}`}>
+                    View
+                  </Link>
+
+                  <Link className="btn btn-outline-primary mx-2" to={`/editUser/${emp.eid}`}>
+                    Edit
+                  </Link>
+
+                  <button
+                    className="btn btn-danger mx-2"
+                    onClick={() => deleteEmployee(emp.eid)}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="6" className="text-muted">
+                No employees found.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
 }

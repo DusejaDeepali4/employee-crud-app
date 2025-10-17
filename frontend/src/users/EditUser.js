@@ -1,83 +1,118 @@
-// import axios from 'axios';
-// import React, { useEffect, useState } from 'react';
-// import { Link, useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
-// export default function EditUser() {
-//     let navigate = useNavigate();
+export default function EditUser() {
+  const navigate = useNavigate();
+  const { empId } = useParams(); // matches your App.js route
 
-//     const [user, setUser] = useState({
-//         firstName: "",
-//         lastName: "",
-//         email: ""
-//     });
+  const [emp, setEmp] = useState({
+    ename: "",
+    dd: "",   // Department as string
+    ee: "",   // Email
+    sal: ""   // Salary
+  });
 
-//     const { firstName, lastName, email } = user;
-//     const { userId } = useParams();
+  const { ename, dd, ee, sal } = emp;
 
-//     const onInputChange = (e) => {
-//         setUser({ ...user, [e.target.name]: e.target.value });
-//     };
+  // Handle input change
+  const onInputChange = (e) => {
+    setEmp({ ...emp, [e.target.name]: e.target.value });
+  };
 
-//     useEffect(() => {
-//         loadUser();
-//     }, []);
+  // Load employee details when component mounts
+  useEffect(() => {
+    loadEmployee();
+  }, []);
 
-//     const onSubmit = async (e) => {
-//         e.preventDefault();
-//         await axios.put(`http://localhost:8080/users/${userId}`, user);
-//         navigate("/");
-//     };
+  const loadEmployee = async () => {
+    try {
+      const result = await axios.get(`http://localhost:8080/employee/getemployee/${empId}`);
+      // If Department is an enum object, convert to string if needed
+      setEmp({
+        ename: result.data.ename || "",
+        dd: result.data.dd || "",
+        ee: result.data.ee || "",
+        sal: result.data.sal || ""
+      });
+    } catch (error) {
+      console.error("Error loading employee:", error);
+      alert("Failed to load employee data.");
+    }
+  };
 
-//     const loadUser = async () => {
-//         const result = await axios.get(`http://localhost:8080/users/${userId}`);
-//         setUser(result.data);
-//     };
+  // Submit updated employee
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`http://localhost:8080/employee/updatemployee/${empId}`, emp);
+      alert("Employee updated successfully!");
+      navigate("/");
+    } catch (error) {
+      console.error("Error updating employee:", error);
+      alert("Failed to update employee.");
+    }
+  };
 
-//     return (
-//         <div className='container'>
-//             <div className='row'>
-//                 <div className='col-md-6 offset-md-3 border rounded p-4 md-2 shadow'>
-//                     <h2 className='text-center m-4'>Edit User</h2>
-//                     <form onSubmit={(e) => onSubmit(e)}>
-//                         <div className='mb-3'>
-//                             <label htmlFor='FirstName' className='form-label'>First Name : </label>
-//                             <input
-//                                 type='text'
-//                                 className='form-control'
-//                                 placeholder='Enter Your First Name '
-//                                 name='firstName'
-//                                 value={firstName}
-//                                 onChange={(e) => onInputChange(e)}
-//                             />
-//                         </div>
-//                         <div className='mb-3'>
-//                             <label htmlFor='LastName' className='form-label'>Last Name : </label>
-//                             <input
-//                                 type='text'
-//                                 className='form-control'
-//                                 placeholder='Enter Your Last Name '
-//                                 name='lastName'
-//                                 value={lastName}
-//                                 onChange={(e) => onInputChange(e)}
-//                             />
-//                         </div>
-//                         <div className='mb-3'>
-//                             <label htmlFor='Email' className='form-label'>Email : </label>
-//                             <input
-//                                 type='email'
-//                                 className='form-control'
-//                                 placeholder='Enter Your Email'
-//                                 name='email'
-//                                 value={email}
-//                                 onChange={(e) => onInputChange(e)}
-//                             />
-//                         </div>
+  return (
+    <div className='container'>
+      <div className='row'>
+        <div className='col-md-6 offset-md-3 border rounded p-4 md-2 shadow'>
+          <h2 className='text-center m-4'>Edit Employee</h2>
+          <form onSubmit={onSubmit}>
+            <div className='mb-3'>
+              <label htmlFor='ename' className='form-label'>Name: </label>
+              <input
+                type='text'
+                className='form-control'
+                placeholder='Enter Name'
+                name='ename'
+                value={ename}
+                onChange={onInputChange}
+              />
+            </div>
 
-//                         <button type='submit' className='btn btn-outline-primary'>Submit</button>
-//                         <Link className='btn btn-outline-danger mx-2' to="/">Cancel</Link>
-//                     </form>
-//                 </div>
-//             </div>
-//         </div>
-//     );
-// }
+            <div className='mb-3'>
+              <label htmlFor='dd' className='form-label'>Department: </label>
+              <input
+                type='text'
+                className='form-control'
+                placeholder='Enter Department'
+                name='dd'
+                value={dd}
+                onChange={onInputChange}
+              />
+            </div>
+
+            <div className='mb-3'>
+              <label htmlFor='ee' className='form-label'>Email: </label>
+              <input
+                type='email'
+                className='form-control'
+                placeholder='Enter Email'
+                name='ee'
+                value={ee}
+                onChange={onInputChange}
+              />
+            </div>
+
+            <div className='mb-3'>
+              <label htmlFor='sal' className='form-label'>Salary: </label>
+              <input
+                type='number'
+                className='form-control'
+                placeholder='Enter Salary'
+                name='sal'
+                value={sal}
+                onChange={onInputChange}
+              />
+            </div>
+
+            <button type='submit' className='btn btn-outline-primary'>Submit</button>
+            <Link className='btn btn-outline-danger mx-2' to="/">Cancel</Link>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
